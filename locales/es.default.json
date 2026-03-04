@@ -1,0 +1,29 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_content": "Saltar al contenido"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Agregar al carrito",
+      "sold_out": "Agotado",
+      "quantity": "Cantidad"
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Carrito",
+      "empty": "Tu carrito esta vacio",
+      "subtotal": "Subtotal",
+      "checkout": "Proceder al pago",
+      "continue_shopping": "Seguir comprando",
+      "taxes_and_shipping": "Impuestos y envio calculados en checkout"
+    }
+  },
+  "collections": {
+    "general": {
+      "no_products": "No hay productos en esta coleccion."
+    }
+  }
+}

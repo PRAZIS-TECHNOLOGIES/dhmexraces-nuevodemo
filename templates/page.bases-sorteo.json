@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "bases-sorteo",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

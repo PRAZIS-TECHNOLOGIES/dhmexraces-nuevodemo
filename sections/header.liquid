@@ -1,0 +1,111 @@
+<header class="header">
+  <div class="header__inner">
+    <!-- Left: Logo -->
+    <a href="/" class="header__logo">
+      <span class="header__logo-ff">DH</span>
+      <span class="header__logo-divider"></span>
+      <span class="header__logo-text">DHMEX<br>RACES</span>
+    </a>
+
+    <!-- Center: Nav -->
+    <nav class="header__nav">
+      <a href="/#about" class="header__nav-link">
+        <span class="header__nav-index">01</span>
+        Campeonato
+      </a>
+      <a href="/#sedes" class="header__nav-link">
+        <span class="header__nav-index">02</span>
+        Inscripciones
+      </a>
+      <a href="/pages/ranking-2026-demo" class="header__nav-link">
+        <span class="header__nav-index">03</span>
+        Ranking
+      </a>
+      <a href="/pages/merch-oficial-demo" class="header__nav-link">
+        <span class="header__nav-index">04</span>
+        Merch
+      </a>
+      <a href="/#sponsors" class="header__nav-link">
+        <span class="header__nav-index">05</span>
+        Sponsors
+      </a>
+    </nav>
+
+    <!-- Right: Actions -->
+    <div class="header__actions">
+      {% if settings.social_instagram != blank %}
+        <a href="{{ settings.social_instagram }}" target="_blank" rel="noopener" class="header__social" aria-label="Instagram">IG</a>
+      {% endif %}
+      <a href="/cart" class="header__cart">
+        Cart
+        {% if cart.item_count > 0 %}
+          <span class="header__cart-count" data-cart-count>{{ cart.item_count }}</span>
+        {% endif %}
+      </a>
+      <a href="/#sedes" class="header__cta btn btn--primary">Inscribirse</a>
+
+      <button class="header__menu-toggle" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Accent line bottom -->
+  <div class="header__accent-line"></div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu">
+  <div class="mobile-menu__inner">
+    <a href="/#about" class="mobile-menu__link">
+      <span class="mobile-menu__index">01</span>
+      <span>Campeonato</span>
+    </a>
+    <a href="/#sedes" class="mobile-menu__link">
+      <span class="mobile-menu__index">02</span>
+      <span>Inscripciones</span>
+    </a>
+    <a href="/pages/ranking-2026-demo" class="mobile-menu__link">
+      <span class="mobile-menu__index">03</span>
+      <span>Ranking</span>
+    </a>
+    <a href="/pages/kit-rider-demo" class="mobile-menu__link">
+      <span class="mobile-menu__index">04</span>
+      <span>Kit del Rider</span>
+    </a>
+    <a href="/pages/merch-oficial-demo" class="mobile-menu__link">
+      <span class="mobile-menu__index">05</span>
+      <span>Merch Oficial</span>
+    </a>
+    <a href="/pages/bases-sorteo-demo" class="mobile-menu__link">
+      <span class="mobile-menu__index">06</span>
+      <span>Sorteo FOX 40</span>
+    </a>
+    <a href="/#sponsors" class="mobile-menu__link">
+      <span class="mobile-menu__index">07</span>
+      <span>Sponsors</span>
+    </a>
+    <a href="/cart" class="mobile-menu__link">
+      <span class="mobile-menu__index">—</span>
+      <span>Cart ({{ cart.item_count }})</span>
+    </a>
+  </div>
+
+  <div class="mobile-menu__footer">
+    {% if settings.social_instagram != blank %}
+      <a href="{{ settings.social_instagram }}" target="_blank" rel="noopener">Instagram</a>
+    {% endif %}
+    {% if settings.social_youtube != blank %}
+      <a href="{{ settings.social_youtube }}" target="_blank" rel="noopener">YouTube</a>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,1020 @@
+{% comment %}
+  Product Inscripcion - DHMEX PRO
+  Registration page for race inscriptions
+  Mobile-First single column, 2-col on desktop (image sticky left, form right)
+  All functionality from original, new design system typography/colors
+{% endcomment %}
+
+{%- comment -%} Help Bubble {%- endcomment -%}
+<div class="help-bubble" id="helpBubble">
+  <div class="help-bubble__tooltip" id="helpTooltip" onclick="abrirDesdeTooltip()">
+    <span>Necesitas ayuda?</span>
+    <button class="help-bubble__tooltip-close" onclick="cerrarTooltipAyuda(event)" aria-label="Cerrar">&times;</button>
+  </div>
+  <button class="help-bubble__btn" onclick="toggleHelpMenu()" aria-label="Ayuda">
+    <span class="help-bubble__icon">?</span>
+  </button>
+  <div class="help-bubble__menu" id="helpMenu">
+    <div class="help-bubble__header">
+      <span>Necesitas ayuda?</span>
+      <button onclick="toggleHelpMenu()" class="help-bubble__close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="help-bubble__options">
+      <button class="help-bubble__option" onclick="iniciarTour()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        <span>No entendi como inscribirme</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+{%- comment -%} Tour Overlay {%- endcomment -%}
+<div class="tour-overlay" id="tourOverlay">
+  <div class="tour-highlight" id="tourHighlight"></div>
+  <div class="tour-tooltip" id="tourTooltip">
+    <div class="tour-tooltip__content">
+      <span class="tour-tooltip__step" id="tourStepNumber">Paso 1 de 5</span>
+      <h3 class="tour-tooltip__title" id="tourTitle">Titulo</h3>
+      <p class="tour-tooltip__text" id="tourText">Descripcion</p>
+    </div>
+    <div class="tour-tooltip__actions">
+      <button class="tour-tooltip__btn tour-tooltip__btn--skip" onclick="terminarTour()">Saltar</button>
+      <button class="tour-tooltip__btn tour-tooltip__btn--next" onclick="siguientePasoTour()" id="tourNextBtn">Siguiente</button>
+    </div>
+    <div class="tour-tooltip__progress">
+      <div class="tour-tooltip__progress-bar" id="tourProgress"></div>
+    </div>
+  </div>
+</div>
+
+{%- comment -%} Toast {%- endcomment -%}
+<div class="inscripcion__toast" id="toastNotification">
+  <div class="inscripcion__toast-content">
+    <svg class="inscripcion__toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <div class="inscripcion__toast-text">
+      <span class="inscripcion__toast-title">Agregado al carrito!</span>
+      <span class="inscripcion__toast-subtitle" id="toastSubtitle">1x Senior</span>
+    </div>
+    <a href="/cart" class="btn btn--primary" style="padding: 8px 20px; font-size: 11px;">Ver carrito</a>
+    <button class="inscripcion__toast-close" onclick="cerrarToast()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+</div>
+
+<section class="inscripcion">
+  <div class="inscripcion__container">
+
+    {%- comment -%} 1. HEADER {%- endcomment -%}
+    <div class="inscripcion__header">
+      {% if product.metafields.custom.race_round != blank %}
+        <span class="tag tag--accent">{{ product.metafields.custom.race_round }}</span>
+      {% endif %}
+      <h1 class="heading-lg">{{ product.title }}</h1>
+      {% if product.metafields.custom.race_date != blank or product.metafields.custom.race_location != blank %}
+        <div class="inscripcion__meta">
+          {% if product.metafields.custom.race_date != blank %}
+            <span class="inscripcion__meta-item">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M6 2V5M14 2V5M3 8H17M5 4H15C16.1046 4 17 4.89543 17 6V16C17 17.1046 16.1046 18 15 18H5C3.89543 18 3 17.1046 3 16V6C3 4.89543 3.89543 4 5 4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              {{ product.metafields.custom.race_date }}
+            </span>
+          {% endif %}
+          {% if product.metafields.custom.race_location != blank %}
+            <span class="inscripcion__meta-item">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M10 2C7.24 2 5 4.24 5 7C5 11.5 10 18 10 18S15 11.5 15 7C15 4.24 12.76 2 10 2Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+              {{ product.metafields.custom.race_location }}
+            </span>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    {%- comment -%} 2. CATEGORY SELECTOR {%- endcomment -%}
+    <div class="inscripcion__categorias-info">
+      <h2 class="inscripcion__section-title"><span class="inscripcion__step-num">01</span> Selecciona tu Categoria</h2>
+      <p class="label" style="margin-bottom: var(--space-sm); opacity: 0.5;">Toca tu categoria segun tu edad</p>
+
+      {% assign current_variant = product.selected_or_first_available_variant %}
+      <input type="hidden" name="id" id="selectedVariantId" value="{{ current_variant.id }}" form="inscripcion-form">
+
+      <div class="inscripcion__categorias-list">
+        {% assign category_ages = "Minis:10 a 11 Anos|Infantil:12 a 14 Anos|Cadetes:15 a 16 Anos|Junior:17 a 18 Anos|Senior:19 a 29 Anos|Principiantes:Edad Libre|Master 30:30 a 39 Anos|Master 40:40 a 49 Anos|Master 50:50+ Anos|Femenil:Edad Libre|PRO:19+ Anos|Elite:19+ Anos|EBIKE:Edad Libre|EBIKE Full Power:Edad Libre" | split: "|" %}
+
+        {% for variant in product.variants %}
+          {% assign age_info = "" %}
+          {% for cat_age in category_ages %}
+            {% assign cat_parts = cat_age | split: ":" %}
+            {% assign cat_name = cat_parts[0] | downcase | strip %}
+            {% assign variant_name = variant.title | downcase | strip %}
+            {% if variant_name contains cat_name %}
+              {% assign age_info = cat_parts[1] %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+
+          {% assign variant_lower = variant.title | downcase %}
+          {% assign sponsor_text = "" %}
+          {% if variant_lower contains "elite" or variant_lower contains "junior" %}
+            {% assign sponsor_text = "by Motul Official Care Partner" %}
+          {% elsif variant_lower contains "ebike" %}
+            {% assign sponsor_text = "by Megamo Reason" %}
+          {% endif %}
+
+          <button
+            type="button"
+            class="inscripcion__cat-row {% if variant == current_variant %}is-selected{% endif %} {% unless variant.available %}is-sold-out{% endunless %}"
+            data-variant-id="{{ variant.id }}"
+            data-variant-title="{{ variant.title }}"
+            data-price="{{ variant.price | money }}"
+            {% unless variant.available %}disabled{% endunless %}
+            onclick="selectCategoria(this)">
+            <span class="inscripcion__cat-name">
+              {{ variant.title }}
+              <span class="inscripcion__cat-badge" data-cart-badge="{{ variant.id }}" style="display: none;">0</span>
+            </span>
+            <span class="inscripcion__cat-info">
+              {% if sponsor_text != "" %}
+                <span class="inscripcion__cat-sponsor">{{ sponsor_text }}</span>
+              {% endif %}
+              <span class="inscripcion__cat-age">
+                {% if variant.available %}
+                  {{ age_info | default: "—" }}
+                {% else %}
+                  AGOTADO
+                {% endif %}
+              </span>
+            </span>
+            <span class="inscripcion__cat-check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {%- comment -%} Config for JS {%- endcomment -%}
+    <script id="sedeConfig" type="application/json">
+      {
+        "productTitle": {{ product.title | json }},
+        "apiUrl": "https://dhmexraces-webhooks.vercel.app/api/inventory",
+        "eventDate": "{{ product.metafields.custom.event_date | date: '%Y-%m-%dT%H:%M:%S' }}",
+        "eventDateLabel": {{ product.metafields.custom.event_date_label | default: "" | json }},
+        "closeDate": "{{ product.metafields.custom.close_date | date: '%Y-%m-%dT%H:%M:%S' }}",
+        "jerseyHandles": {
+          "guanajuato": "jersey-oficial-guanajuato-2026-promo",
+          "puebla": "jersey-oficial-puebla-2026-promo",
+          "guadalajara": "jersey-oficial-guadalajara-2026-promo",
+          "ixtapan": "jersey-oficial-ixtapan-2026-promo",
+          "taxco": "jersey-oficial-taxco-2026-promo"
+        }
+      }
+    </script>
+
+    {%- comment -%} 3. PRICE {%- endcomment -%}
+    {% assign pricing_enabled = product.metafields.custom.pricing_enabled %}
+    <div class="inscripcion__price-card" id="dynamicPriceCard">
+      {% if pricing_enabled %}
+        <span class="inscripcion__price-badge" id="phaseBadge">PRECIO NORMAL</span>
+      {% endif %}
+      <div class="inscripcion__price-label">PRECIO POR INSCRIPCION</div>
+      <div class="inscripcion__price-row">
+        <span class="inscripcion__price" id="productPrice">{{ current_variant.price | money }}</span>
+        <span class="inscripcion__price-currency">MXN</span>
+      </div>
+    </div>
+
+    {%- comment -%} 4. Price Timeline {%- endcomment -%}
+    {% if pricing_enabled %}
+      <div class="inscripcion__timeline" id="priceTimeline">
+        {% if product.metafields.custom.phase1_price != blank %}
+          <div class="inscripcion__timeline-phase" data-phase="1">
+            <div class="inscripcion__timeline-dot"></div>
+            <div class="inscripcion__timeline-info">
+              <span class="inscripcion__timeline-label">{{ product.metafields.custom.phase1_label | default: 'PRECIO NORMAL' }}</span>
+              <span class="inscripcion__timeline-price">${{ product.metafields.custom.phase1_price }}</span>
+            </div>
+          </div>
+        {% endif %}
+        {% if product.metafields.custom.phase2_price != blank %}
+          <div class="inscripcion__timeline-phase" data-phase="2">
+            <div class="inscripcion__timeline-dot"></div>
+            <div class="inscripcion__timeline-info">
+              <span class="inscripcion__timeline-label">{{ product.metafields.custom.phase2_label | default: 'INSCRIPCION TARDIA' }}</span>
+              <span class="inscripcion__timeline-price">${{ product.metafields.custom.phase2_price }}</span>
+            </div>
+          </div>
+        {% endif %}
+        {% if product.metafields.custom.phase3_price != blank %}
+          <div class="inscripcion__timeline-phase" data-phase="3">
+            <div class="inscripcion__timeline-dot"></div>
+            <div class="inscripcion__timeline-info">
+              <span class="inscripcion__timeline-label">{{ product.metafields.custom.phase3_label | default: 'ULTIMO MOMENTO' }}</span>
+              <span class="inscripcion__timeline-price">${{ product.metafields.custom.phase3_price }}</span>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <script id="pricingConfig" type="application/json">
+        {
+          "enabled": true,
+          "phases": [
+            { "start": "{{ product.metafields.custom.phase1_start }}", "end": "{{ product.metafields.custom.phase1_end }}", "price": {{ product.metafields.custom.phase1_price | default: 0 }}, "label": "{{ product.metafields.custom.phase1_label | default: 'PRECIO NORMAL' }}" },
+            { "start": "{{ product.metafields.custom.phase2_start }}", "end": "{{ product.metafields.custom.phase2_end }}", "price": {{ product.metafields.custom.phase2_price | default: 0 }}, "label": "{{ product.metafields.custom.phase2_label | default: 'INSCRIPCION TARDIA' }}" },
+            { "start": "{{ product.metafields.custom.phase3_start }}", "end": "{{ product.metafields.custom.phase3_end }}", "price": {{ product.metafields.custom.phase3_price | default: 0 }}, "label": "{{ product.metafields.custom.phase3_label | default: 'ULTIMO MOMENTO' }}" }
+          ]
+        }
+      </script>
+    {% endif %}
+
+    {%- comment -%} Registration Status {%- endcomment -%}
+    {% assign registration_status = product.metafields.custom.registration_status | default: 'open' %}
+
+    {% if registration_status == 'coming_soon' %}
+      <div class="inscripcion__status">
+        <svg viewBox="0 0 24 24" fill="none" width="40" height="40" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/><path d="M12 6V12L16 14"/>
+        </svg>
+        <h3 class="heading-sm">Proximamente</h3>
+        <p class="label">Las inscripciones estaran disponibles pronto</p>
+      </div>
+    {% elsif registration_status == 'closed' %}
+      <div class="inscripcion__status">
+        <svg viewBox="0 0 24 24" fill="none" width="40" height="40" stroke="currentColor" stroke-width="1.5">
+          <path d="M18.364 5.636a9 9 0 11-12.728 12.728 9 9 0 0112.728-12.728zM6 6l12 12"/>
+        </svg>
+        <h3 class="heading-sm">Inscripciones Cerradas</h3>
+        <p class="label">Las inscripciones para esta sede han finalizado</p>
+      </div>
+    {% else %}
+      {%- comment -%} 5. FORM {%- endcomment -%}
+      {% form 'product', product, class: 'inscripcion__form', id: 'inscripcion-form' %}
+        {% assign current_variant = product.selected_or_first_available_variant %}
+
+        <div class="inscripcion__resumen" id="resumenSeleccion">
+          <span class="label" style="opacity: 0.5;">Tu seleccion:</span>
+          <div class="inscripcion__resumen-row">
+            <span class="inscripcion__resumen-cat" id="resumenCategoria">{{ current_variant.title }}</span>
+            <span class="inscripcion__resumen-price" id="resumenPrecio">{{ current_variant.price | money }}</span>
+          </div>
+        </div>
+
+        <div class="inscripcion__cart-summary" id="carritoResumen">
+          <div class="inscripcion__cart-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span>En tu carrito:</span>
+          </div>
+          <div class="inscripcion__cart-items" id="carritoItems">
+            <span class="label" id="carritoEmpty" style="opacity: 0.4;">Aun no has agregado inscripciones</span>
+          </div>
+          <a href="/cart" class="inscripcion__cart-link" id="carritoLink" style="display: none;">Ver carrito completo &rarr;</a>
+        </div>
+
+        <div class="inscripcion__section">
+          <h2 class="inscripcion__section-title"><span class="inscripcion__step-num">02</span> Cuantas inscripciones?</h2>
+          <div class="inscripcion__quantity">
+            <button type="button" class="inscripcion__qty-btn inscripcion__qty-btn--minus" onclick="decreaseQty()" aria-label="Menos">
+              <svg width="16" height="2" viewBox="0 0 16 2" fill="none"><path d="M0 1H16" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <input type="number" name="quantity" id="quantity" min="1" value="1" class="inscripcion__qty-input" readonly>
+            <button type="button" class="inscripcion__qty-btn inscripcion__qty-btn--plus" onclick="increaseQty()" aria-label="Mas">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 0V16M0 8H16" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="inscripcion__info-note">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="currentColor" stroke-width="1.5"/><path d="M10 10V14M10 6H10.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="label">Despues de agregar al carrito, llenaras el formulario de cada participante</span>
+        </div>
+
+        <div class="inscripcion__actions">
+          <div class="inscripcion__action-group">
+            <button type="button" class="inscripcion__btn inscripcion__btn--cart" onclick="agregarAlCarrito()" {% unless current_variant.available %}disabled{% endunless %}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              AGREGAR AL CARRITO
+            </button>
+            <p class="label" style="text-align: center; margin-top: 6px; opacity: 0.5;">Para inscribir varias personas en diferentes categorias</p>
+          </div>
+          <div class="inscripcion__action-group">
+            <button type="submit" class="inscripcion__btn inscripcion__btn--pay" {% unless current_variant.available %}disabled{% endunless %}>
+              PAGAR AHORA
+            </button>
+            <p class="label" style="text-align: center; margin-top: 6px; opacity: 0.5;">Ir directo al checkout</p>
+          </div>
+        </div>
+      {% endform %}
+    {% endif %}
+
+    {%- comment -%} 6. IMAGE GALLERY {%- endcomment -%}
+    <div class="inscripcion__gallery">
+      {% if product.images.size > 0 %}
+        <div class="inscripcion__main-image">
+          <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title }}" id="mainProductImage" loading="lazy">
+        </div>
+        {% if product.images.size > 1 %}
+          <div class="inscripcion__thumbs">
+            {% for image in product.images %}
+              <button type="button" class="inscripcion__thumb {% if forloop.first %}is-active{% endif %}" data-image="{{ image | image_url: width: 800 }}" onclick="changeMainImage(this)">
+                <img src="{{ image | image_url: width: 150 }}" alt="{{ product.title }}">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+
+<script>
+function changeMainImage(btn) {
+  document.getElementById('mainProductImage').src = btn.dataset.image;
+  document.querySelectorAll('.inscripcion__thumb').forEach(t => t.classList.remove('is-active'));
+  btn.classList.add('is-active');
+}
+
+function selectCategoria(btn) {
+  if (btn.disabled) return;
+  document.querySelectorAll('.inscripcion__cat-row').forEach(b => b.classList.remove('is-selected'));
+  btn.classList.add('is-selected');
+  document.getElementById('selectedVariantId').value = btn.dataset.variantId;
+  document.getElementById('resumenCategoria').textContent = btn.dataset.variantTitle;
+  document.getElementById('resumenPrecio').textContent = btn.dataset.price;
+  document.getElementById('resumenSeleccion').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function increaseQty() {
+  const input = document.getElementById('quantity');
+  input.value = parseInt(input.value) + 1;
+}
+
+function decreaseQty() {
+  const input = document.getElementById('quantity');
+  if (parseInt(input.value) > 1) input.value = parseInt(input.value) - 1;
+}
+
+function mostrarToast(qty, cat) {
+  const toast = document.getElementById('toastNotification');
+  document.getElementById('toastSubtitle').textContent = qty + 'x ' + cat;
+  toast.classList.add('is-visible');
+  setTimeout(cerrarToast, 4000);
+}
+
+function cerrarToast() {
+  document.getElementById('toastNotification').classList.remove('is-visible');
+}
+
+async function actualizarBadgesCarrito() {
+  try {
+    const res = await fetch('/cart.js');
+    const cart = await res.json();
+    document.querySelectorAll('[data-cart-badge]').forEach(b => { b.style.display = 'none'; b.textContent = '0'; });
+    const productItems = cart.items.filter(item => document.querySelector(`[data-cart-badge="${item.variant_id}"]`));
+    productItems.forEach(item => {
+      const badge = document.querySelector(`[data-cart-badge="${item.variant_id}"]`);
+      if (badge) { badge.textContent = item.quantity; badge.style.display = 'inline-flex'; }
+    });
+    const carritoItems = document.getElementById('carritoItems');
+    const carritoLink = document.getElementById('carritoLink');
+    if (productItems.length > 0) {
+      carritoItems.innerHTML = productItems.map(i => `<span class="inscripcion__cart-item">${i.quantity}x ${i.variant_title}</span>`).join('');
+      if (carritoLink) carritoLink.style.display = 'block';
+    } else {
+      carritoItems.innerHTML = '<span class="label" style="opacity: 0.4;">Aun no has agregado inscripciones</span>';
+      if (carritoLink) carritoLink.style.display = 'none';
+    }
+    const cartCount = document.querySelector('[data-cart-count]');
+    if (cartCount) cartCount.textContent = cart.item_count;
+  } catch (e) { console.error('Error badges:', e); }
+}
+
+let jerseyData = null;
+
+async function agregarAlCarrito() {
+  const variantId = document.getElementById('selectedVariantId').value;
+  const quantity = document.getElementById('quantity').value;
+  const btn = document.querySelector('.inscripcion__btn--cart');
+  const selectedRow = document.querySelector('.inscripcion__cat-row.is-selected');
+  const catName = selectedRow ? selectedRow.dataset.variantTitle : 'Inscripcion';
+
+  btn.disabled = true;
+  const originalHTML = btn.innerHTML;
+  btn.innerHTML = '<span class="loading-spinner"></span> Agregando...';
+
+  try {
+    const response = await fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: variantId, quantity: parseInt(quantity) })
+    });
+
+    if (response.ok) {
+      if (jerseyData && jerseyData.disponible && jerseyData.jerseyVariantId) {
+        try {
+          const cartRes = await fetch('/cart.js');
+          const cart = await cartRes.json();
+          const totalInscriptions = cart.items
+            .filter(i => { const t = (i.product_title || '').toLowerCase(); return t.includes('inscripcion') || t.includes('inscripción'); })
+            .reduce((sum, i) => sum + i.quantity, 0);
+          let jerseyQty = totalInscriptions;
+          try {
+            const invRes = await fetch('https://dhmexraces-webhooks.vercel.app/api/inventory');
+            const invData = await invRes.json();
+            const sede = (jerseyData.sede || 'guanajuato').toLowerCase();
+            const disponibles = invData.sedes?.[sede]?.playeras?.disponibles ?? 50;
+            jerseyQty = Math.min(totalInscriptions, disponibles);
+          } catch (e) {}
+          const existing = cart.items.find(i => (i.properties || {})['_promo_jersey'] === 'true');
+          if (jerseyQty <= 0 && existing) {
+            await fetch('/cart/change.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ line: cart.items.indexOf(existing) + 1, quantity: 0 }) });
+          } else if (existing) {
+            await fetch('/cart/change.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ line: cart.items.indexOf(existing) + 1, quantity: jerseyQty }) });
+          } else if (jerseyQty > 0) {
+            await fetch('/cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: jerseyData.jerseyVariantId, quantity: jerseyQty, properties: { '_promo_jersey': 'true' } }) });
+          }
+          sessionStorage.setItem('jerseyDisponible', JSON.stringify({ disponible: true, sede: jerseyData.sede, count: jerseyQty }));
+        } catch (e) { console.error('Jersey error:', e); }
+      }
+      mostrarToast(quantity, catName);
+      await actualizarBadgesCarrito();
+    } else {
+      alert('Error al agregar al carrito. Intenta de nuevo.');
+    }
+  } catch (e) { console.error(e); alert('Error al agregar al carrito.'); }
+
+  btn.disabled = false;
+  btn.innerHTML = originalHTML;
+}
+
+// Tour
+const tourSteps = [
+  { element: '.inscripcion__categorias-list', title: '1. Selecciona tu categoria', text: 'Toca la categoria que corresponde a tu edad.', position: 'bottom' },
+  { element: '.inscripcion__price-card', title: '2. Revisa el precio', text: 'Precio actual de inscripcion. Puede cambiar segun la fase.', position: 'bottom' },
+  { element: '.inscripcion__cart-summary', title: '3. Tu carrito', text: 'Aqui veras las inscripciones que has agregado.', position: 'bottom' },
+  { element: '.inscripcion__quantity', title: '4. Cantidad', text: 'Inscribes a mas personas en esta categoria? Ajusta aqui.', position: 'bottom' },
+  { element: '.inscripcion__actions', title: '5. Agrega o paga', text: '"Agregar al carrito" para varias categorias, o "Pagar ahora" para ir directo.', position: 'bottom' }
+];
+let currentTourStep = 0, tourActive = false;
+
+function toggleHelpMenu() {
+  document.getElementById('helpMenu').classList.toggle('show');
+  document.getElementById('helpBubble').classList.toggle('active');
+  const tooltip = document.getElementById('helpTooltip');
+  if (tooltip) tooltip.style.display = 'none';
+}
+
+function cerrarTooltipAyuda(e) {
+  if (e) e.stopPropagation();
+  const t = document.getElementById('helpTooltip');
+  if (t) { t.style.display = 'none'; sessionStorage.setItem('helpTooltipClosed', 'true'); }
+}
+
+function abrirDesdeTooltip() { cerrarTooltipAyuda(); toggleHelpMenu(); }
+
+function iniciarTour() {
+  toggleHelpMenu();
+  currentTourStep = 0; tourActive = true;
+  document.getElementById('tourOverlay').classList.add('active');
+  document.getElementById('helpBubble').style.display = 'none';
+  mostrarPasoTour();
+}
+
+function terminarTour() {
+  tourActive = false;
+  document.getElementById('tourOverlay').classList.remove('active');
+  document.getElementById('tourHighlight').style.opacity = '0';
+  document.getElementById('tourTooltip').style.opacity = '0';
+  document.getElementById('helpBubble').style.display = 'block';
+  localStorage.setItem('tourCompleted', 'true');
+}
+
+function mostrarPasoTour() {
+  if (!tourActive) return;
+  const step = tourSteps[currentTourStep];
+  const el = document.querySelector(step.element);
+  if (!el) { siguientePasoTour(); return; }
+  const hl = document.getElementById('tourHighlight');
+  const tt = document.getElementById('tourTooltip');
+  hl.style.opacity = '0'; tt.style.opacity = '0';
+  document.getElementById('tourStepNumber').textContent = `Paso ${currentTourStep + 1} de ${tourSteps.length}`;
+  document.getElementById('tourTitle').textContent = step.title;
+  document.getElementById('tourText').textContent = step.text;
+  document.getElementById('tourProgress').style.width = ((currentTourStep + 1) / tourSteps.length * 100) + '%';
+  document.getElementById('tourNextBtn').textContent = currentTourStep === tourSteps.length - 1 ? 'Entendido!' : 'Siguiente';
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => {
+    const rect = el.getBoundingClientRect();
+    hl.style.top = (rect.top - 10) + 'px'; hl.style.left = (rect.left - 10) + 'px';
+    hl.style.width = (rect.width + 20) + 'px'; hl.style.height = (rect.height + 20) + 'px';
+    hl.style.opacity = '1';
+    if (window.innerWidth <= 768) {
+      tt.style.top = 'auto'; tt.style.bottom = '30px'; tt.style.left = '16px'; tt.style.right = '16px'; tt.style.width = 'auto';
+    } else {
+      tt.style.bottom = 'auto'; tt.style.right = 'auto'; tt.style.width = '320px';
+      tt.style.top = Math.min(rect.bottom + 20, window.innerHeight - 250) + 'px';
+      tt.style.left = Math.max(16, Math.min(rect.left, window.innerWidth - 340)) + 'px';
+    }
+    tt.style.opacity = '1';
+  }, 600);
+}
+
+function siguientePasoTour() {
+  currentTourStep++;
+  if (currentTourStep >= tourSteps.length) terminarTour();
+  else mostrarPasoTour();
+}
+
+window.addEventListener('scroll', function() {
+  if (tourActive) { clearTimeout(window._tourScroll); window._tourScroll = setTimeout(() => {
+    const step = tourSteps[currentTourStep]; const el = document.querySelector(step.element); if (!el) return;
+    const rect = el.getBoundingClientRect(); const hl = document.getElementById('tourHighlight');
+    hl.style.top = (rect.top - 10) + 'px'; hl.style.left = (rect.left - 10) + 'px';
+    hl.style.width = (rect.width + 20) + 'px'; hl.style.height = (rect.height + 20) + 'px';
+  }, 100); }
+});
+
+function initDynamicPricing() {
+  const configEl = document.getElementById('pricingConfig');
+  if (!configEl) return;
+  try {
+    const config = JSON.parse(configEl.textContent);
+    if (!config.enabled) return;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const validPhases = config.phases.filter(p => p.start && p.end && p.price > 0);
+    if (!validPhases.length) return;
+    let currentPhase = null, currentPhaseIndex = -1;
+    for (let i = 0; i < validPhases.length; i++) {
+      if (today >= new Date(validPhases[i].start) && today <= new Date(validPhases[i].end)) {
+        currentPhase = validPhases[i]; currentPhaseIndex = i; break;
+      }
+    }
+    if (currentPhase) {
+      document.getElementById('productPrice').textContent = '$' + currentPhase.price.toLocaleString('es-MX');
+      const badge = document.getElementById('phaseBadge');
+      if (badge) badge.textContent = currentPhase.label;
+      document.querySelectorAll('.inscripcion__timeline-phase').forEach((el, idx) => {
+        if (idx < currentPhaseIndex) el.classList.add('past');
+        else if (idx === currentPhaseIndex) el.classList.add('current');
+      });
+    }
+  } catch (e) { console.error('Pricing error:', e); }
+}
+
+async function initFomoInventory() {
+  const configEl = document.getElementById('sedeConfig');
+  if (!configEl) return;
+  try {
+    const config = JSON.parse(configEl.textContent);
+    const title = config.productTitle.toLowerCase();
+    let sede = null;
+    ['guanajuato','puebla','guadalajara','ixtapan','taxco'].forEach(s => { if (title.includes(s)) sede = s; });
+    if (!sede) return;
+    const res = await fetch(`${config.apiUrl}?sede=${sede}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.success) return;
+    const playerasOk = !data.playeras.agotadas && data.playeras.disponibles > 0;
+    if (playerasOk && config.jerseyHandles && config.jerseyHandles[sede]) {
+      try {
+        const jRes = await fetch(`/products/${config.jerseyHandles[sede]}.js`);
+        if (jRes.ok) {
+          const jp = await jRes.json();
+          const av = jp.variants.find(v => v.available);
+          if (av) jerseyData = { disponible: true, sede, jerseyVariantId: av.id, playerasDisponibles: data.playeras.disponibles };
+        }
+      } catch (e) {}
+    }
+    if (!playerasOk) sessionStorage.removeItem('jerseyDisponible');
+  } catch (e) { console.error('FOMO error:', e); }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  initDynamicPricing();
+  initFomoInventory();
+  actualizarBadgesCarrito();
+  setTimeout(() => {
+    const t = document.getElementById('helpTooltip');
+    if (t && !sessionStorage.getItem('helpTooltipClosed')) {
+      t.style.display = 'flex';
+      setTimeout(() => { if (t.style.display !== 'none') { t.style.opacity = '0'; setTimeout(() => { t.style.display = 'none'; t.style.opacity = '1'; }, 300); } }, 10000);
+    }
+  }, 3000);
+
+  const form = document.getElementById('inscripcion-form');
+  if (form) {
+    form.addEventListener('submit', async function(e) {
+      if (jerseyData && jerseyData.disponible && jerseyData.jerseyVariantId) {
+        e.preventDefault();
+        const btn = form.querySelector('.inscripcion__btn--pay');
+        if (btn) { btn.disabled = true; btn.textContent = 'Procesando...'; }
+        try {
+          const cartRes = await fetch('/cart.js');
+          const cart = await cartRes.json();
+          const qty = parseInt(document.getElementById('quantity').value) || 1;
+          const currentIns = cart.items.filter(i => { const t = (i.product_title||'').toLowerCase(); return t.includes('inscripcion')||t.includes('inscripción'); }).reduce((s,i) => s+i.quantity, 0);
+          let jQty = currentIns + qty;
+          try { const iR = await fetch('https://dhmexraces-webhooks.vercel.app/api/inventory'); const iD = await iR.json(); jQty = Math.min(jQty, iD.sedes?.[(jerseyData.sede||'').toLowerCase()]?.playeras?.disponibles ?? 50); } catch(e){}
+          const existing = cart.items.find(i => (i.properties||{})['_promo_jersey']==='true');
+          if (jQty > 0) {
+            if (existing) { await fetch('/cart/change.js', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({line: cart.items.indexOf(existing)+1, quantity: jQty}) }); }
+            else { await fetch('/cart/add.js', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id: jerseyData.jerseyVariantId, quantity: jQty, properties: {'_promo_jersey':'true'}}) }); }
+          }
+        } catch(e) { console.error('Jersey submit error:', e); }
+        form.submit();
+      }
+    });
+  }
+});
+</script>
+
+<style>
+  /* ============ LAYOUT ============ */
+  .inscripcion { padding: calc(72px + var(--space-lg)) 0 var(--space-xl); }
+  .inscripcion__container {
+    max-width: 500px; width: 100%; margin: 0 auto;
+    padding: 0 24px;
+    display: flex; flex-direction: column; gap: var(--space-md);
+  }
+  @media (min-width: 1024px) {
+    .inscripcion__container {
+      max-width: 1200px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start;
+    }
+    .inscripcion__header { grid-column: 1 / -1; text-align: left; }
+    .inscripcion__header .inscripcion__meta { justify-content: flex-start; }
+    .inscripcion__gallery { grid-column: 1; grid-row: 2 / 10; position: sticky; top: calc(72px + var(--space-md)); }
+    .inscripcion__categorias-info, .inscripcion__price-card, .inscripcion__timeline,
+    .inscripcion__status, .inscripcion__form { grid-column: 2; }
+  }
+
+  /* ============ HEADER ============ */
+  .inscripcion__header { text-align: center; }
+  .inscripcion__meta { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: var(--space-sm); }
+  .inscripcion__meta-item {
+    display: flex; align-items: center; gap: 6px;
+    font-family: var(--font-body); font-size: 13px; color: var(--text-secondary);
+  }
+  .inscripcion__meta-item svg { color: var(--accent); }
+  @media (min-width: 1024px) { .inscripcion__meta { flex-direction: row; } }
+
+  /* ============ CATEGORIES ============ */
+  .inscripcion__categorias-info {
+    background: var(--bg-secondary); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: var(--space-md); overflow: hidden;
+  }
+  .inscripcion__section-title {
+    font-family: var(--font-heading); font-size: 14px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 4px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .inscripcion__step-num {
+    font-family: var(--font-heading); font-size: 11px; font-weight: 700;
+    color: var(--accent); opacity: 0.5;
+  }
+  .inscripcion__categorias-list { display: flex; flex-direction: column; gap: 4px; }
+  .inscripcion__cat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06); border-radius: 6px;
+    cursor: pointer; transition: all 0.2s; width: 100%; text-align: left;
+  }
+  .inscripcion__cat-row:hover:not(.is-sold-out) {
+    background: rgba(var(--accent-rgb, 255,59,48), 0.06);
+    border-color: rgba(var(--accent-rgb, 255,59,48), 0.2);
+    transform: translateX(3px);
+  }
+  .inscripcion__cat-row.is-selected {
+    background: rgba(var(--accent-rgb, 255,59,48), 0.1);
+    border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);
+  }
+  .inscripcion__cat-row.is-sold-out { opacity: 0.35; cursor: not-allowed; }
+  .inscripcion__cat-name {
+    font-family: var(--font-heading); font-size: 13px; font-weight: 700;
+    color: var(--text-primary); flex-shrink: 0;
+  }
+  .inscripcion__cat-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px;
+    background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+    border-radius: 9px; margin-left: 6px; animation: badgePop 0.3s ease;
+  }
+  @keyframes badgePop { 0% { transform: scale(0); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .inscripcion__cat-info {
+    display: flex; flex-direction: column; align-items: flex-end;
+    flex: 1; text-align: right; padding: 0 10px; gap: 2px;
+  }
+  .inscripcion__cat-sponsor {
+    font-family: var(--font-body); font-size: 10px; color: var(--text-secondary);
+    font-style: italic; letter-spacing: 0.02em;
+  }
+  .inscripcion__cat-age {
+    font-family: var(--font-body); font-size: 12px; color: rgba(255,255,255,0.6);
+  }
+  .inscripcion__cat-row.is-sold-out .inscripcion__cat-age { color: var(--accent); font-weight: 600; }
+  .inscripcion__cat-check {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15); display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+  }
+  .inscripcion__cat-check svg { opacity: 0; transition: opacity 0.2s; }
+  .inscripcion__cat-row.is-selected .inscripcion__cat-check { background: var(--accent); border-color: var(--accent); }
+  .inscripcion__cat-row.is-selected .inscripcion__cat-check svg { opacity: 1; color: #fff; }
+
+  /* ============ PRICE ============ */
+  .inscripcion__price-card {
+    background: var(--bg-secondary); border: 1px solid rgba(var(--accent-rgb, 255,59,48), 0.2);
+    border-radius: 8px; padding: var(--space-md); text-align: center;
+  }
+  .inscripcion__price-badge {
+    display: inline-block; background: rgba(255,255,255,0.08);
+    font-family: var(--font-heading); font-size: 10px; font-weight: 700;
+    padding: 4px 12px; border-radius: 4px; text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.15);
+  }
+  .inscripcion__price-label {
+    font-family: var(--font-heading); font-size: 11px; font-weight: 700;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+  }
+  .inscripcion__price-row { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+  .inscripcion__price {
+    font-family: var(--font-heading); font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700; color: var(--text-primary); line-height: 1;
+  }
+  .inscripcion__price-currency {
+    font-family: var(--font-heading); font-size: 14px; color: var(--text-secondary); font-weight: 600;
+  }
+
+  /* ============ TIMELINE ============ */
+  .inscripcion__timeline {
+    display: flex; justify-content: space-between; padding: var(--space-sm) 0;
+    position: relative; border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .inscripcion__timeline::before {
+    content: ''; position: absolute; top: 50%; left: 15%; right: 15%; height: 2px;
+    background: rgba(255,255,255,0.08); transform: translateY(-50%);
+  }
+  .inscripcion__timeline-phase {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    flex: 1; position: relative; z-index: 1;
+  }
+  .inscripcion__timeline-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s;
+  }
+  .inscripcion__timeline-phase.current .inscripcion__timeline-dot {
+    background: var(--accent); border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb, 255,59,48), 0.4);
+  }
+  .inscripcion__timeline-phase.past .inscripcion__timeline-dot { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.2); }
+  .inscripcion__timeline-info { text-align: center; }
+  .inscripcion__timeline-label {
+    display: block; font-family: var(--font-heading); font-size: 9px;
+    color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;
+  }
+  .inscripcion__timeline-phase.current .inscripcion__timeline-label { color: var(--accent); font-weight: 600; }
+  .inscripcion__timeline-price { font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.6); }
+  .inscripcion__timeline-phase.current .inscripcion__timeline-price { color: var(--accent); }
+  .inscripcion__timeline-phase.past .inscripcion__timeline-price { text-decoration: line-through; opacity: 0.4; }
+
+  /* ============ STATUS ============ */
+  .inscripcion__status {
+    text-align: center; padding: var(--space-lg) var(--space-md);
+    border-radius: 8px; background: var(--bg-secondary);
+    border: 1px solid rgba(255,255,255,0.08); color: var(--text-secondary);
+  }
+
+  /* ============ FORM ============ */
+  .inscripcion__form { display: flex; flex-direction: column; gap: var(--space-md); }
+  .inscripcion__resumen {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 14px;
+  }
+  .inscripcion__resumen-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .inscripcion__resumen-cat { font-family: var(--font-heading); font-size: 16px; font-weight: 700; }
+  .inscripcion__resumen-price { font-family: var(--font-heading); font-size: 18px; font-weight: 700; }
+  .inscripcion__cart-summary {
+    background: rgba(var(--accent-rgb, 255,59,48), 0.05);
+    border: 1px solid rgba(var(--accent-rgb, 255,59,48), 0.15);
+    border-radius: 8px; padding: 14px;
+  }
+  .inscripcion__cart-header {
+    display: flex; align-items: center; gap: 6px; color: var(--accent);
+    font-family: var(--font-heading); font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;
+  }
+  .inscripcion__cart-items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .inscripcion__cart-item {
+    background: rgba(var(--accent-rgb, 255,59,48), 0.1); color: var(--text-primary);
+    padding: 4px 10px; border-radius: 4px;
+    font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  }
+  .inscripcion__cart-link {
+    display: block; text-align: center; margin-top: 10px;
+    color: var(--accent); font-family: var(--font-heading); font-size: 12px;
+    font-weight: 600; text-decoration: none;
+  }
+  .inscripcion__cart-link:hover { text-decoration: underline; }
+
+  /* ============ QUANTITY ============ */
+  .inscripcion__section { display: flex; flex-direction: column; gap: 10px; }
+  .inscripcion__quantity { display: flex; align-items: center; gap: 10px; }
+  .inscripcion__qty-btn {
+    width: 44px; height: 44px; border-radius: 6px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+  }
+  .inscripcion__qty-btn--minus {
+    background: rgba(var(--accent-rgb, 255,59,48), 0.08);
+    border: 1px solid rgba(var(--accent-rgb, 255,59,48), 0.2); color: var(--accent);
+  }
+  .inscripcion__qty-btn--minus:hover { background: rgba(var(--accent-rgb, 255,59,48), 0.15); }
+  .inscripcion__qty-btn--plus {
+    background: rgba(var(--accent-rgb, 255,59,48), 0.08);
+    border: 1px solid rgba(var(--accent-rgb, 255,59,48), 0.2); color: var(--accent);
+  }
+  .inscripcion__qty-btn--plus:hover { background: rgba(var(--accent-rgb, 255,59,48), 0.15); }
+  .inscripcion__qty-input {
+    flex: 1; padding: 12px; background: var(--bg-secondary);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;
+    color: var(--text-primary); font-family: var(--font-heading);
+    font-size: 16px; font-weight: 700; text-align: center;
+  }
+
+  /* ============ INFO NOTE ============ */
+  .inscripcion__info-note {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px; padding: 12px;
+  }
+  .inscripcion__info-note svg { color: var(--text-secondary); flex-shrink: 0; }
+
+  /* ============ ACTIONS ============ */
+  .inscripcion__actions { display: flex; flex-direction: column; gap: 10px; }
+  .inscripcion__btn {
+    width: 100%; padding: 16px 24px; border: none; border-radius: 6px;
+    font-family: var(--font-heading); font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .inscripcion__btn--cart {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.15); color: var(--text-primary);
+  }
+  .inscripcion__btn--cart:hover:not(:disabled) {
+    background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.3);
+  }
+  .inscripcion__btn--pay {
+    background: var(--accent); color: #fff;
+  }
+  .inscripcion__btn--pay:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+  .inscripcion__btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .loading-spinner {
+    width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ============ GALLERY ============ */
+  .inscripcion__gallery { margin-top: var(--space-sm); }
+  .inscripcion__main-image { border-radius: 8px; overflow: hidden; background: var(--bg-secondary); border: 1px solid rgba(255,255,255,0.06); }
+  .inscripcion__main-image img { width: 100%; height: auto; display: block; }
+  .inscripcion__thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .inscripcion__thumb {
+    border: 2px solid rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden;
+    background: var(--bg-secondary); cursor: pointer; padding: 0; transition: border-color 0.2s;
+  }
+  .inscripcion__thumb:hover { border-color: rgba(255,255,255,0.3); }
+  .inscripcion__thumb.is-active { border-color: var(--accent); }
+  .inscripcion__thumb img { width: 100%; height: auto; display: block; }
+
+  /* ============ TOAST ============ */
+  .inscripcion__toast {
+    position: fixed; top: -120px; left: 50%; transform: translateX(-50%);
+    z-index: 9999; width: 90%; max-width: 420px;
+    transition: top 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+  .inscripcion__toast.is-visible { top: 84px; }
+  .inscripcion__toast-content {
+    display: flex; align-items: center; gap: 10px; padding: 14px 16px;
+    background: var(--bg-secondary); border: 1px solid var(--accent);
+    border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .inscripcion__toast-icon { width: 28px; height: 28px; color: var(--accent); flex-shrink: 0; }
+  .inscripcion__toast-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .inscripcion__toast-title { font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: var(--accent); }
+  .inscripcion__toast-subtitle { font-family: var(--font-body); font-size: 12px; color: var(--text-secondary); }
+  .inscripcion__toast-close {
+    background: rgba(255,255,255,0.08); border: none; color: var(--text-secondary);
+    cursor: pointer; padding: 6px; border-radius: 50%; display: flex; flex-shrink: 0;
+  }
+  .inscripcion__toast-close:hover { background: rgba(255,255,255,0.15); color: var(--text-primary); }
+
+  /* ============ HELP BUBBLE ============ */
+  .help-bubble { position: fixed; bottom: 90px; right: 20px; z-index: 9998; }
+  .help-bubble__tooltip {
+    position: absolute; right: 64px; bottom: 5px; background: #fff; border: none;
+    border-radius: 20px; padding: 10px 16px; display: none; align-items: center; gap: 10px;
+    white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.3); animation: tooltipSlide 0.3s ease;
+    transition: opacity 0.3s ease;
+  }
+  @keyframes tooltipSlide { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+  .help-bubble__tooltip span { color: #1a1a1a; font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+  .help-bubble__tooltip-close {
+    background: rgba(0,0,0,0.1); border: none; color: #666; font-size: 14px;
+    cursor: pointer; padding: 0; width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .help-bubble__tooltip::after {
+    content: ''; position: absolute; right: -8px; top: 50%; transform: translateY(-50%);
+    border: 8px solid transparent; border-left-color: #fff;
+  }
+  .help-bubble__btn {
+    width: 50px; height: 50px; border-radius: 50%; background: #fff; border: none;
+    color: #1a1a1a; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25); transition: transform 0.2s;
+  }
+  .help-bubble__btn:hover { transform: scale(1.08); }
+  .help-bubble__icon { font-size: 24px; font-weight: 800; font-family: Arial, sans-serif; line-height: 1; }
+  .help-bubble__menu {
+    position: absolute; bottom: 62px; right: 0; width: 260px;
+    background: var(--bg-secondary); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    opacity: 0; visibility: hidden; transform: translateY(8px) scale(0.95); transition: all 0.3s;
+  }
+  .help-bubble__menu.show { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+  .help-bubble__header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .help-bubble__header span { font-family: var(--font-heading); font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .help-bubble__close { background: none; border: none; color: var(--text-secondary); cursor: pointer; padding: 4px; display: flex; }
+  .help-bubble__options { padding: 6px; }
+  .help-bubble__option {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 10px;
+    background: none; border: none; border-radius: 6px; color: var(--text-secondary);
+    font-family: var(--font-body); font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .help-bubble__option:hover { background: rgba(255,255,255,0.06); color: var(--text-primary); }
+
+  /* ============ TOUR ============ */
+  .tour-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10000;
+    opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; pointer-events: none;
+  }
+  .tour-overlay.active { opacity: 1; visibility: visible; pointer-events: auto; }
+  .tour-highlight {
+    position: fixed; border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.85);
+    background: rgba(255,255,255,0.03); border: 2px solid var(--accent);
+    transition: top 0.5s, left 0.5s, width 0.5s, height 0.5s; pointer-events: none; opacity: 0; z-index: 10000;
+  }
+  .tour-tooltip {
+    position: fixed; width: 300px; max-width: calc(100vw - 32px);
+    background: var(--bg-secondary); border: 1px solid var(--accent);
+    border-radius: 10px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    transition: top 0.5s, left 0.5s, bottom 0.5s; z-index: 10001; opacity: 0;
+  }
+  .tour-tooltip__content { padding: 20px; }
+  .tour-tooltip__step {
+    display: inline-block; background: rgba(var(--accent-rgb, 255,59,48), 0.1);
+    color: var(--accent); font-family: var(--font-heading); font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;
+  }
+  .tour-tooltip__title { font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+  .tour-tooltip__text { font-family: var(--font-body); font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .tour-tooltip__actions { display: flex; gap: 10px; padding: 0 20px 16px; }
+  .tour-tooltip__btn {
+    flex: 1; padding: 10px 16px; border-radius: 6px;
+    font-family: var(--font-heading); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .tour-tooltip__btn--skip { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: var(--text-secondary); }
+  .tour-tooltip__btn--skip:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+  .tour-tooltip__btn--next { background: var(--accent); border: none; color: #fff; }
+  .tour-tooltip__btn--next:hover { filter: brightness(1.1); }
+  .tour-tooltip__progress { height: 3px; background: rgba(255,255,255,0.06); }
+  .tour-tooltip__progress-bar { height: 100%; background: var(--accent); transition: width 0.4s; }
+  @media (max-width: 768px) {
+    .tour-tooltip { left: 12px !important; right: 12px !important; width: auto !important; bottom: 20px !important; top: auto !important; }
+  }
+
+  /* ============ MOBILE SMALL ============ */
+  @media (max-width: 380px) {
+    .inscripcion__container { padding: 0 16px; }
+    .inscripcion__cat-row { padding: 10px 12px; }
+    .inscripcion__cat-name { font-size: 12px; }
+    .inscripcion__cat-age { font-size: 11px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Inscripcion Producto",
+  "tag": "section",
+  "templates": ["product"],
+  "settings": []
+}
+{% endschema %}

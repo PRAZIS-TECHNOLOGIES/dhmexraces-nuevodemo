@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "ranking-overall",
+      "settings": {
+        "title": "Overall 2025",
+        "subtitle": "Temporada anterior"
+      }
+    }
+  },
+  "order": ["main"]
+}

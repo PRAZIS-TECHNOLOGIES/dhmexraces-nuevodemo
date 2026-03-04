@@ -1,0 +1,100 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "DHMEX PRO",
+    "theme_version": "1.0.0",
+    "theme_author": "PRAZIS DEV",
+    "theme_documentation_url": "https://dhmexraces.com",
+    "theme_support_url": "https://dhmexraces.com"
+  },
+  {
+    "name": "Colores",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_bg_primary",
+        "label": "Fondo principal",
+        "default": "#0A0A0A"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_secondary",
+        "label": "Fondo secundario",
+        "default": "#141414"
+      },
+      {
+        "type": "color",
+        "id": "color_text_primary",
+        "label": "Texto principal",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "color_text_secondary",
+        "label": "Texto secundario",
+        "default": "#A0A0A0"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Color acento",
+        "default": "#FF4D00"
+      }
+    ]
+  },
+  {
+    "name": "Campeonato",
+    "settings": [
+      {
+        "type": "text",
+        "id": "event_name",
+        "label": "Nombre del campeonato",
+        "default": "COPA SCOTT DHMEXRACES"
+      },
+      {
+        "type": "text",
+        "id": "event_date",
+        "label": "Fecha proxima sede (YYYY-MM-DD)",
+        "default": "2026-03-21"
+      },
+      {
+        "type": "text",
+        "id": "event_location",
+        "label": "Proxima sede",
+        "default": "Puebla, Mexico"
+      },
+      {
+        "type": "text",
+        "id": "event_season",
+        "label": "Temporada",
+        "default": "2026"
+      }
+    ]
+  },
+  {
+    "name": "Redes sociales",
+    "settings": [
+      {
+        "type": "text",
+        "id": "social_instagram",
+        "label": "Instagram URL",
+        "default": "https://www.instagram.com/dhmex_races/"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube",
+        "label": "YouTube URL"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok",
+        "label": "TikTok URL"
+      }
+    ]
+  }
+]
